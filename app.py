@@ -11,7 +11,9 @@ import json
 import os
 import streamlit as st
 import folium
+from branca.element import MacroElement
 from folium.plugins import HeatMap, MarkerCluster, MiniMap
+from jinja2 import Template
 from streamlit_folium import st_folium
 
 from styles import CUSTOM_CSS, COLORS
@@ -81,13 +83,14 @@ with st.sidebar:
     st.markdown("### 🎨 Basemap")
     basemap_choice = st.radio(
         "Pilih Basemap",
-        ["CartoDB Positron", "CartoDB Dark Matter", "OpenStreetMap"],
+        ["Terang", "Gelap", "OpenStreetMap"],
         index=0,
     )
-    basemap_map = {
-        "CartoDB Positron": "CartoDB positron",
-        "CartoDB Dark Matter": "CartoDB dark_matter",
-        "OpenStreetMap": "OpenStreetMap",
+    # Semua pilihan memakai OpenStreetMap (tanpa API key), dibedakan lewat filter CSS.
+    basemap_filter = {
+        "Terang": "grayscale(1) brightness(1.05)",
+        "Gelap": "grayscale(1) invert(1) brightness(.85) contrast(.9)",
+        "OpenStreetMap": "none",
     }
 
     st.markdown("---")
@@ -125,9 +128,27 @@ YOGYA_CENTER = [-7.7956, 110.3695]
 m = folium.Map(
     location=YOGYA_CENTER,
     zoom_start=13,
-    tiles=basemap_map[basemap_choice],
+    tiles="OpenStreetMap",
     control_scale=True,
 )
+
+
+class FilterPeta(MacroElement):
+    """Mengubah warna basemap lewat filter CSS."""
+
+    _template = Template(
+        "{% macro script(this, kwargs) %}"
+        "{{ this._parent.get_name() }}.getPane('tilePane').style.filter = '{{ this.nilai }}';"
+        "{% endmacro %}"
+    )
+
+    def __init__(self, nilai):
+        super().__init__()
+        self._name = "FilterPeta"
+        self.nilai = nilai
+
+
+FilterPeta(basemap_filter[basemap_choice]).add_to(m)
 
 # ── 1. Boundary Layer ───────────────────────────────────────────────────
 if show_boundary:
@@ -266,7 +287,7 @@ if show_kampus:
 
 # ── Layer control + minimap ──────────────────────────────────────────────
 folium.LayerControl(collapsed=False).add_to(m)
-MiniMap(toggle_display=True, tile_layer=basemap_map[basemap_choice]).add_to(m)
+MiniMap(toggle_display=True, tile_layer="OpenStreetMap").add_to(m)
 
 # ╔══════════════════════════════════════════════════════════════════════════╗
 # ║  RENDER MAP                                                            ║

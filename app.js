@@ -44,11 +44,12 @@ const LAYER_DEFS = [
 // ── Map init ────────────────────────────────────────────────────────
 const map = L.map('map', {
     center: YOGYA, zoom: Z_INIT,
-    zoomControl: true, attributionControl: false,
+    zoomControl: true, attributionControl: true,
 });
 
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    maxZoom: 19, subdomains: 'abcd',
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, className: 'peta-gelap',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 }).addTo(map);
 
 // ── Layer groups ────────────────────────────────────────────────────
